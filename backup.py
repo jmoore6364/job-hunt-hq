@@ -10,7 +10,8 @@ consistent even while the app is running). Keeps one dated copy of jobs.db per d
 Never copies the .browser folders: they hold your site sign-ins and don't belong in the cloud.
 
 Settings (optional) in app_settings.json:
-  "backup_dir":   where to back up (default: <OneDrive>/JobHunt-Backup)
+  "backup_dir":   where to back up: one path or a list; "onedrive" means <OneDrive>/JobHunt-Backup
+                  (the default), e.g. ["onedrive", "F:/JobHunt-Backup"]
   "backup_extra": a list of other files to include, e.g. notes kept elsewhere
 """
 import datetime, json, os, pathlib, shutil, sqlite3, sys, tempfile
@@ -27,13 +28,24 @@ def settings():
         return {}
 
 
-def target(cfg):
-    if cfg.get("backup_dir"):
-        return pathlib.Path(cfg["backup_dir"]).expanduser()
+def onedrive():
     base = os.environ.get("OneDrive") or os.environ.get("OneDriveConsumer")
-    if not base:
+    return pathlib.Path(base) / "JobHunt-Backup" if base else None
+
+
+def targets(cfg):
+    """Backup folders: backup_dir may be one path or a list; "onedrive" means the default OneDrive folder."""
+    want = cfg.get("backup_dir") or ["onedrive"]
+    if isinstance(want, str):
+        want = [want]
+    out = []
+    for w in want:
+        p = onedrive() if str(w).lower() == "onedrive" else pathlib.Path(w).expanduser()
+        if p:
+            out.append(p)
+    if not out:
         raise SystemExit("No backup folder: set backup_dir in app_settings.json (OneDrive not found).")
-    return pathlib.Path(base) / "JobHunt-Backup"
+    return out
 
 
 def copy_if_changed(src, dst):
@@ -73,8 +85,23 @@ def backup_db(dest):
 
 
 def run():
+    """Back up to every configured folder. Returns (folders, files updated). One failing folder
+    (e.g. an unplugged drive) doesn't stop the others; it fails only if all of them fail."""
     cfg = settings()
-    dest = target(cfg)
+    done, total, errors = [], 0, []
+    for dest in targets(cfg):
+        try:
+            total += run_one(cfg, dest)
+            done.append(dest)
+        except OSError as e:
+            errors.append(f"{dest}: {e}")
+            print(f"backup: {dest} failed: {e}", file=sys.stderr)
+    if not done:
+        raise SystemExit("backup failed: " + "; ".join(errors))
+    return ", ".join(map(str, done)), total
+
+
+def run_one(cfg, dest):
     dest.mkdir(parents=True, exist_ok=True)
     changed = 0
     for name in FILES:
@@ -94,7 +121,7 @@ def run():
             print(f"backup: skipped missing extra file {p}", file=sys.stderr)
     backup_db(dest)
     (dest / "last-backup.txt").write_text(f"{datetime.datetime.now():%Y-%m-%d %H:%M:%S}\n", encoding="utf-8")
-    return dest, changed
+    return changed
 
 
 if __name__ == "__main__":

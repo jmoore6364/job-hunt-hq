@@ -80,11 +80,12 @@ starts, and you can run `python backup.py` yourself or schedule it (Task Schedul
 `review.html` and a consistent snapshot of `jobs.db` (plus one dated copy per day, the newest 30).
 It never copies the browser profile folders.
 
-The default destination is `<OneDrive>/JobHunt-Backup`. To change it, or to include other files,
-edit `app_settings.json`:
+The default destination is `<OneDrive>/JobHunt-Backup`. To change it, back up to several places,
+or include other files, edit `app_settings.json` (`"onedrive"` means the default folder; a drive
+that is unplugged is skipped without stopping the others):
 
 ```json
-"backup_dir": "D:/Backups/JobHunt",
+"backup_dir": ["onedrive", "D:/Backups/JobHunt"],
 "backup_extra": ["C:/path/to/notes.md"]
 ```
 
