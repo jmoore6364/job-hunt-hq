@@ -98,7 +98,8 @@ APP_FILE = HERE / "app_settings.json"
 PROFILE = HERE / "profile.yaml"
 APP_DEFAULTS = dict(auto_check=False, check_hours=4, notify_desktop=True, notify_min_score=0,
                     quiet_start="", quiet_end="", remind_days=7, last_seen_n=0,
-                    last_check="", last_added=0)
+                    last_check="", last_added=0,
+                    backup_dir="", backup_extra=[])   # used by backup.py; edit app_settings.json by hand
 APP_EDITABLE = ["auto_check", "check_hours", "notify_desktop", "notify_min_score", "quiet_start", "quiet_end", "remind_days"]
 PROFILE_SECTIONS = ["answers", "long_answers", "facts"]
 
@@ -264,6 +265,15 @@ def load_saved_key():
             os.environ["ANTHROPIC_API_KEY"] = winreg.QueryValueEx(k, "ANTHROPIC_API_KEY")[0]
     except OSError: pass
 
+def startup_backup():
+    """Back up personal data (see backup.py) when the app starts. A failed backup never stops the app."""
+    try:
+        import backup
+        dest, n = backup.run()
+        print(f"Backed up to {dest} ({n} files updated)")
+    except BaseException as e:
+        print(f"Backup skipped: {e}", file=sys.stderr)
+
 def main():
     load_saved_key()
     open_browser = "--no-browser" not in sys.argv
@@ -275,6 +285,7 @@ def main():
     server = ThreadingHTTPServer((HOST, PORT), Handler)
     threading.Thread(target=scheduler, daemon=True).start()
     threading.Thread(target=restart_on_change, args=(server,), daemon=True).start()
+    threading.Thread(target=startup_backup, daemon=True).start()
     print(f"Job Hunt is running at {ORIGIN}\nLeave this window open (it can stay minimised). Close it, or use Quit in the app, to stop.")
     if open_browser: threading.Timer(0.5, lambda: webbrowser.open(ORIGIN)).start()
     try: server.serve_forever()

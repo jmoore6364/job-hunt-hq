@@ -72,6 +72,24 @@ python apply.py 12                   # open job 12 and pre-fill the form
 resumes, reports, logs and the browser profile folders (which hold your site sign-ins). Check
 `git status` before you commit.
 
+## Backups
+
+Because your data is git-ignored, `backup.py` keeps a copy somewhere safe. It runs when the app
+starts, and you can run `python backup.py` yourself or schedule it (Task Scheduler, cron). It copies
+`profile.yaml`, `config.yaml`, `app_settings.json`, every `.docx`, `tailored/`, `report.md`,
+`review.html` and a consistent snapshot of `jobs.db` (plus one dated copy per day, the newest 30).
+It never copies the browser profile folders.
+
+The default destination is `<OneDrive>/JobHunt-Backup`. To change it, or to include other files,
+edit `app_settings.json`:
+
+```json
+"backup_dir": "D:/Backups/JobHunt",
+"backup_extra": ["C:/path/to/notes.md"]
+```
+
+If no OneDrive folder is found and `backup_dir` is empty, the backup is skipped.
+
 ## Respect the sites you use
 
 Job boards limit automated access. Keep searches small and spaced out (`pause_seconds` in the
