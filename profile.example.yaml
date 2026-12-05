@@ -1,0 +1,61 @@
+# Used by apply.py to pre-fill application forms. Copy to profile.yaml and fill in.
+# profile.yaml is git-ignored: it holds your personal details.
+
+first_name: ""
+last_name: ""
+email: ""
+phone: ""
+linkedin: ""
+website: ""
+location: ""
+address: ""
+city: ""
+state: ""
+zip: ""
+country: ""
+resume_path: "resume.docx"
+
+# Standing answers to common application questions.
+answers:
+  preferred_name: ""
+  initials: ""
+  pronouns: ""
+  authorized_to_work_in_us: ""
+  requires_sponsorship: ""
+  over_18: ""
+  employment_status: ""
+  agree_to_application_conditions: ""
+  how_did_you_hear: ""
+  salary_expectation: ""
+  gender: ""
+  race: ""
+  hispanic_or_latino: ""
+  veteran_status: ""
+  worked_for_company_before: ""
+  applied_to_company_before: ""
+  earliest_start: ""
+  travel_willingness: ""
+  willing_to_relocate: ""
+  willing_to_relocate_at_own_expense: ""
+  licenses_and_certifications: ""
+  public_profiles: ""
+  able_to_perform_essential_functions: ""
+  authorized_to_work_in_canada: ""
+  us_government_employee_current_or_past: ""
+  dod_security_clearance_have_or_can_obtain: ""
+  proof_of_identity_and_work_authorization_on_day_one: ""
+  restrictive_agreements: ""
+  desired_compensation_ladders: ""
+  disability_status: ""
+  relatives_at_company: ""
+
+# Longer written answers, reused across applications.
+long_answers:
+  training_programs_playbooks_processes: ""
+  engineers_managed_and_how_many_senior: ""
+  managed_engineers_in_consulting_context: ""
+  highlights_additional_information: ""
+
+# Facts not on your resume that the tailor and scorer may use.
+facts:
+  example_fact: "Something true about your work that is not on the resume."

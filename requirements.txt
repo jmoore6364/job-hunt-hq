@@ -1,0 +1,6 @@
+requests
+pyyaml
+anthropic
+playwright
+python-jobspy
+python-docx

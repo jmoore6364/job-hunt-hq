@@ -1,0 +1,52 @@
+# Company board slugs: the part of the URL after the ATS domain
+#   boards.greenhouse.io/<slug>   jobs.lever.co/<slug>   jobs.ashbyhq.com/<slug>
+# Job-board search (via the JobSpy library). Each term is searched once nationwide-remote
+# and once around `local`, on every site listed.
+search:
+  sites: [linkedin, indeed]     # also available: google, zip_recruiter, glassdoor
+  terms:
+    - "senior software engineer .NET"
+    - "staff software engineer"
+    - "principal software engineer"
+    - "software architect .NET"
+    - "engineering manager"
+    - "director of engineering"
+    - "head of engineering"
+    - "VP engineering"
+  remote: true                  # search remote jobs across the United States
+  local: "Austin, TX"           # also search around here; leave blank to skip
+  distance_miles: 35
+  results_per_search: 25        # per site, per search
+  hours_old: 72                 # only postings from the last N hours
+  pause_seconds: 20             # wait between searches so LinkedIn doesn't block them
+
+# Optional: also watch specific companies' own boards. Set a list to [] to turn it off.
+companies:
+  greenhouse: [datadog, fivetran, mongodb, bitwarden, smartsheet, hudl]
+  lever: [pointclickcare]
+  ashby: [temporal]
+
+filters:
+  title_include: ["engineer", "architect", "staff", "principal", "chief technology"]
+  # "manager" used to be excluded, which hid every engineering manager role. Leadership titles
+  # (engineering manager, director/head/VP of engineering) pass through "engineer"; the excludes
+  # below keep out the non-software kinds of engineering and non-engineering directors.
+  title_exclude: ["intern", "junior", "product manage", "program manage", "project", "account", "sales", "marketing",
+                  "manufactur", "hardware", "electrical", "mechanical", "industrial", "avionics", "embedded", "clinical",
+                  "construction", "natural gas", "nuclear", "quality", "business development", "finance", "revenue",
+                  "partner", "instructor", "demand generation", "controls", "subcontract", "capture", "licensing",
+                  "test engineer", "fleet", "support", "public sector", "pricing", "strategy", "flight", "water",
+                  "networking", "implementation", "salesforce", "governance"]
+  location_include: ["remote", "austin", "texas"]   # company boards only; job-board searches are already located
+
+model: claude-sonnet-5-5
+
+# Keep this block plain ASCII (no curly quotes, long dashes or bullet symbols):
+# jobhunt.py reads this file with the Windows default encoding.
+profile: |
+  LOOKING FOR
+  Role, seniority, location or remote, target salary, must-haves and dealbreakers.
+
+  BACKGROUND
+  A plain-text summary of your experience. The AI scorer and the resume tailor use only
+  what is written here and in profile.yaml, so list the facts you want them to draw on.

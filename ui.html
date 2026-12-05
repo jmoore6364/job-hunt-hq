@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Job Hunt</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#f5f6f8; --panel:#fff; --line:#e3e6eb; --text:#1c2230; --muted:#667085; --accent:#3b5bdb; --accent-ink:#fff;
+  --hover:#f0f3f9; --sel:#e7ecfd; --good:#12805c; --good-bg:#dcf5ea; --mid:#9a6200; --mid-bg:#fdf0cf; --low:#6b7280; --low-bg:#eceef1;
+  --warn-bg:#fff4d6; --warn-line:#f0d58a; --shadow:0 8px 30px rgba(20,30,60,.16);
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#12151b; --panel:#1b1f27; --line:#2c323d; --text:#e7eaf0; --muted:#98a2b3; --accent:#7c93f5; --accent-ink:#0e1220;
+  --hover:#232936; --sel:#273158; --good:#5fd3a6; --good-bg:#173d30; --mid:#f2c264; --mid-bg:#45360f; --low:#aab2bf; --low-bg:#2a303a;
+  --warn-bg:#3a3012; --warn-line:#6b5a1e; --shadow:0 8px 30px rgba(0,0,0,.5);
+}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;cursor:pointer}
+button:hover{background:var(--hover)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+button.primary:hover{filter:brightness(1.08)}
+button.ghost{border-color:transparent;background:none}
+button:disabled{opacity:.5;cursor:default}
+input[type=text],input[type=number],select,textarea{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 10px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+a{color:var(--accent)}
+
+header{display:flex;align-items:center;gap:20px;padding:10px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{font-weight:700;font-size:17px;letter-spacing:.2px}
+nav{display:flex;gap:4px;flex:1}
+nav button{border:none;background:none;padding:8px 12px;border-radius:8px;color:var(--muted);font-weight:600}
+nav button.on{background:var(--sel);color:var(--text)}
+nav .count{margin-left:6px;font-weight:600;font-size:12px;padding:1px 7px;border-radius:10px;background:var(--low-bg);color:var(--muted)}
+nav button.on .count{background:var(--accent);color:var(--accent-ink)}
+.right{display:flex;gap:8px}
+#banner{background:var(--warn-bg);border-bottom:1px solid var(--warn-line);padding:8px 20px}
+
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(380px,44%) 1fr;gap:14px;padding:14px 20px}
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.toolbar{display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.toolbar input[type=text]{flex:1;min-width:0}
+#bulk{display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--sel);border-bottom:1px solid var(--line)}
+#bulk b{flex:1}
+#list{overflow:auto;flex:1}
+.row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+.row:hover{background:var(--hover)}
+.row.cur{background:var(--sel);box-shadow:inset 3px 0 0 var(--accent)}
+.row input{margin-top:4px;width:16px;height:16px}
+.row .t{font-weight:600}
+.row .c{color:var(--muted)}
+.row .m{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;font-size:12px;color:var(--muted);align-items:center}
+.row .x{visibility:hidden;padding:2px 8px}
+.row:hover .x{visibility:visible}
+.chip{font-size:12px;padding:1px 8px;border-radius:10px;background:var(--low-bg);color:var(--muted);white-space:nowrap}
+.chip.money{background:var(--good-bg);color:var(--good)}
+.score{font-weight:700;min-width:34px;text-align:center;padding:2px 8px;border-radius:8px;background:var(--low-bg);color:var(--low)}
+.score.hi{background:var(--good-bg);color:var(--good)} .score.mid{background:var(--mid-bg);color:var(--mid)}
+.empty{padding:50px 24px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--text);font-size:16px;margin-bottom:6px}
+
+#detail{overflow:auto;padding:20px 24px}
+#detail h2{margin:0 0 2px;font-size:21px;line-height:1.25}
+#detail .sub{color:var(--muted);font-size:15px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;align-items:center}
+.actions a.btn{border:1px solid var(--line);border-radius:8px;padding:7px 12px;text-decoration:none;color:var(--text)}
+.actions a.btn:hover{background:var(--hover)}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:14px 0}
+.card h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.ai{display:grid;grid-template-columns:auto 1fr;gap:14px}
+.ai .big{font-size:26px;font-weight:700;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:var(--low-bg);color:var(--low)}
+.ai .big.hi{background:var(--good-bg);color:var(--good)} .ai .big.mid{background:var(--mid-bg);color:var(--mid)}
+.ai p{margin:0 0 8px}
+.pitch{background:var(--bg);border-radius:8px;padding:10px 12px;margin-top:4px}
+.notes pre{white-space:pre-wrap;font:inherit;margin:0 0 8px}
+.notes form{display:flex;gap:8px}.notes input{flex:1}
+.desc{line-height:1.6;overflow-wrap:anywhere}
+.desc h4{margin:16px 0 4px}.desc p{margin:0 0 10px}.desc ul{margin:0 0 10px;padding-left:22px}
+.hint{color:var(--muted);font-size:12px;padding:6px 12px;border-top:1px solid var(--line)}
+kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font:12px monospace;background:var(--bg)}
+
+#task{position:fixed;right:20px;bottom:20px;width:400px;max-width:calc(100vw - 40px);background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:14px 16px}
+#task .head{display:flex;gap:10px;align-items:center}
+#task .head b{flex:1}
+.spin{width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:s 0.8s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+#task .last{color:var(--muted);margin:6px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#task progress{width:100%;height:6px;accent-color:var(--accent)}
+#task pre{max-height:200px;overflow:auto;white-space:pre-wrap;font:12px/1.4 monospace;background:var(--bg);border-radius:8px;padding:8px;margin:8px 0 0}
+
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);padding:0;width:min(760px,94vw);max-height:90vh;box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(10,15,30,.45)}
+dialog form{display:flex;flex-direction:column;max-height:90vh}
+dialog .body{overflow:auto;padding:4px 22px 10px}
+dialog h2{margin:0;padding:16px 22px;border-bottom:1px solid var(--line);font-size:18px}
+dialog h3{margin:18px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+dialog label{display:block;margin:10px 0 4px;font-weight:600}
+dialog label small{font-weight:400;color:var(--muted)}
+dialog input[type=text],dialog input[type=number],dialog textarea{width:100%}
+dialog textarea{resize:vertical;font:13px/1.45 "Segoe UI",system-ui,sans-serif}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.checks{display:flex;flex-wrap:wrap;gap:14px}.checks label{font-weight:400;margin:0;display:flex;gap:6px;align-items:center}
+dialog .foot{display:flex;gap:8px;justify-content:flex-end;padding:12px 22px;border-top:1px solid var(--line)}
+dialog .foot .left{margin-right:auto}
+@media (max-width:900px){main{grid-template-columns:1fr;overflow:auto}.pane{min-height:60vh}header{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Job Hunt</div>
+  <nav id="tabs"></nav>
+  <div class="right">
+    <button class="primary" id="find">Find new jobs</button>
+    <button id="openSettings">Settings</button>
+  </div>
+</header>
+<div id="banner" hidden></div>
+<main>
+  <section class="pane">
+    <div class="toolbar">
+      <input type="checkbox" id="all" title="Select all shown">
+      <input type="text" id="q" placeholder="Filter by title, company or location">
+      <select id="src" title="Source"></select>
+    </div>
+    <div id="bulk" hidden>
+      <b id="bulkN"></b>
+      <button class="primary" id="bulkScore">Score with AI</button>
+      <button id="bulkSkip">Skip</button>
+      <button class="ghost" id="bulkClear">Clear</button>
+    </div>
+    <div id="list"></div>
+    <div class="hint"><kbd>↑</kbd> <kbd>↓</kbd> move &nbsp; <kbd>X</kbd> tick &nbsp; <kbd>S</kbd> skip &nbsp; <kbd>O</kbd> open posting</div>
+  </section>
+  <section class="pane" id="detail"></section>
+</main>
+
+<div id="task" hidden>
+  <div class="head"><span class="spin" id="spin"></span><b id="taskTitle"></b>
+    <button class="ghost" id="taskLog">Details</button><button id="taskStop">Stop</button><button class="ghost" id="taskClose" hidden>Close</button></div>
+  <div class="last" id="taskLast"></div>
+  <progress id="taskBar" hidden></progress>
+  <pre id="taskPre" hidden></pre>
+</div>
+
+<dialog id="settings">
+  <form method="dialog" id="settingsForm">
+    <h2>Settings</h2>
+    <div class="body">
+      <h3>Job board search</h3>
+      <label>Search terms <small>one per line; each is searched separately</small></label>
+      <textarea id="s_terms" rows="4"></textarea>
+      <label>Sites</label>
+      <div class="checks" id="s_sites"></div>
+      <div class="grid3">
+        <div><label>Near <small>blank to skip</small></label><input type="text" id="s_local"></div>
+        <div><label>Within miles</label><input type="number" id="s_distance" min="0"></div>
+        <div><label>Posted in last hours</label><input type="number" id="s_hours" min="1"></div>
+      </div>
+      <div class="grid3">
+        <div><label>Results per search <small>per site</small></label><input type="number" id="s_results" min="1"></div>
+        <div><label>Pause between searches <small>sec</small></label><input type="number" id="s_pause" min="0"></div>
+        <div><label>&nbsp;</label><div class="checks"><label><input type="checkbox" id="s_remote"> Also search remote (US-wide)</label></div></div>
+      </div>
+
+      <h3>Title filter</h3>
+      <label>Keep titles containing any of <small>comma separated</small></label><input type="text" id="f_inc">
+      <label>Drop titles containing any of</label><input type="text" id="f_exc">
+
+      <h3>Company career pages <small style="text-transform:none;letter-spacing:0">(optional; the name in the board's web address, comma separated)</small></h3>
+      <div class="grid3">
+        <div><label>Greenhouse</label><input type="text" id="c_greenhouse"></div>
+        <div><label>Lever</label><input type="text" id="c_lever"></div>
+        <div><label>Ashby</label><input type="text" id="c_ashby"></div>
+      </div>
+      <label>Only keep company-page jobs whose location contains <small>blank = anywhere</small></label><input type="text" id="f_loc">
+
+      <h3>AI scoring</h3>
+      <label>Model</label><input type="text" id="s_model">
+      <label>Your profile <small>what the AI compares each job against; include what you want, salary, dealbreakers</small></label>
+      <textarea id="s_profile" rows="12"></textarea>
+    </div>
+    <div class="foot">
+      <button type="button" class="ghost left" id="quit">Quit Job Hunt</button>
+      <button type="button" id="cancelSettings">Cancel</button>
+      <button type="button" class="primary" id="saveSettings">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VIEWS = {
+  inbox:   {label:'To review', f:j => j.status==='new' && j.score==null,
+            empty:['Nothing to review','Click “Find new jobs” to search the job boards.']},
+  short:   {label:'Shortlist', f:j => ['new','interested'].includes(j.status) && (j.score!=null || j.status==='interested'),
+            empty:['No scored jobs yet','Tick jobs in “To review” and choose “Score with AI”.']},
+  applied: {label:'Applied',   f:j => ['applied','interview','offer'].includes(j.status),
+            empty:['No applications yet','Jobs you mark as applied show up here.']},
+  archive: {label:'Archive',   f:j => ['skipped','rejected'].includes(j.status),
+            empty:['Archive is empty','Skipped and rejected jobs end up here.']},
+};
+const STATUSES = ['new','interested','applied','interview','offer','rejected','skipped'];
+const SITES = ['linkedin','indeed','google','zip_recruiter','glassdoor'];
+let jobs = [], view = 'inbox', sel = new Set(), cur = null, descs = {}, lastRev = -1, taskSeen = false, showLog = false, hasKey = true;
+
+async function api(path, body){
+  const r = await fetch(path, body === undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  const d = await r.json().catch(() => ({error:'Bad response'}));
+  if (d.error) { flash(d.error); throw new Error(d.error); }
+  return d;
+}
+function flash(msg){ const b = $('banner'); b.textContent = msg; b.hidden = false; clearTimeout(flash.t); flash.t = setTimeout(renderBanner, 7000); }
+function renderBanner(){
+  const b = $('banner');
+  if (!hasKey) { b.hidden = false; b.textContent = 'No Anthropic API key found, so AI scoring is off. Set ANTHROPIC_API_KEY, then quit and reopen Job Hunt.'; }
+  else b.hidden = true;
+}
+
+const company = j => /^(greenhouse|lever|ashby)$/.test(j.source||'') ? j.company.replace(/(^|[-\s])\w/g, m => m.toUpperCase()) : j.company;
+const scoreCls = s => s >= 75 ? 'hi' : s >= 50 ? 'mid' : '';
+function ago(d){
+  if (!d) return ''; const days = Math.floor((Date.now() - new Date(d + 'T00:00:00')) / 864e5);
+  return isNaN(days) ? '' : days <= 0 ? 'today' : days === 1 ? 'yesterday' : days + ' days ago';
+}
+function shown(){
+  const q = $('q').value.trim().toLowerCase(), src = $('src').value;
+  let rows = jobs.filter(VIEWS[view].f).filter(j => (!src || j.source === src) &&
+    (!q || (j.title + ' ' + j.company + ' ' + j.location).toLowerCase().includes(q)));
+  if (view === 'short') rows.sort((a,b) => (b.score ?? -1) - (a.score ?? -1));
+  else if (view !== 'inbox') rows.sort((a,b) => (b.updated||'').localeCompare(a.updated||''));
+  return rows;
+}
+
+function render(){
+  $('tabs').innerHTML = Object.entries(VIEWS).map(([k,v]) =>
+    `<button data-view="${k}" class="${k===view?'on':''}">${v.label}<span class="count">${jobs.filter(v.f).length}</span></button>`).join('');
+  const sources = [...new Set(jobs.map(j => j.source).filter(Boolean))].sort(), keep = $('src').value;
+  $('src').innerHTML = '<option value="">All sources</option>' + sources.map(s => `<option ${s===keep?'selected':''}>${esc(s)}</option>`).join('');
+  const rows = shown(), ids = new Set(rows.map(j => j.n));
+  sel = new Set([...sel].filter(n => ids.has(n)));
+  if (!ids.has(cur)) cur = rows.length ? rows[0].n : null;
+  $('list').innerHTML = rows.length ? rows.map(j => `
+    <div class="row ${j.n===cur?'cur':''}" data-n="${j.n}">
+      <input type="checkbox" ${sel.has(j.n)?'checked':''} aria-label="Select">
+      <div><div class="t">${esc(j.title)}</div><div class="c">${esc(company(j))}${j.location ? ' · ' + esc(j.location) : ''}</div>
+        <div class="m">${j.salary ? `<span class="chip money">${esc(j.salary)}</span>` : ''}
+          ${view==='applied'||view==='archive' ? `<span class="chip">${esc(j.status)}</span>` : ''}
+          <span class="chip">${esc(j.source || 'manual')}</span>
+          <span>${j.posted ? 'posted ' + ago(j.posted) : 'found ' + ago(j.updated)}</span></div></div>
+      ${j.score != null ? `<span class="score ${scoreCls(j.score)}">${j.score}</span>`
+        : view === 'inbox' ? '<button class="ghost x" title="Skip">✕</button>' : '<span></span>'}
+    </div>`).join('')
+    : `<div class="empty"><b>${VIEWS[view].empty[0]}</b>${VIEWS[view].empty[1]}</div>`;
+  $('all').checked = rows.length > 0 && sel.size === rows.length;
+  $('bulk').hidden = sel.size === 0;
+  $('bulkN').textContent = sel.size + ' selected';
+  $('bulkScore').hidden = !hasKey;
+  $('bulkSkip').textContent = view === 'archive' ? 'Restore' : 'Skip';
+  renderDetail();
+}
+
+function mdLite(t){
+  t = esc(t).replace(/\\([-*_.#+()\[\]!&>~|])/g, '$1').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  let out = '', ul = false;
+  for (const raw of t.split(/\n/)) {
+    const l = raw.trim(), li = l.match(/^(?:[*\-•+])\s+(.*)/), h = l.match(/^#{1,6}\s+(.*)/);
+    if (li) { if (!ul) { out += '<ul>'; ul = true; } out += `<li>${li[1]}</li>`; continue; }
+    if (ul) { out += '</ul>'; ul = false; }
+    if (!l) continue;
+    out += h ? `<h4>${h[1]}</h4>` : /^<b>[^<]+<\/b>:?$/.test(l) ? `<h4>${l.replace(/<\/?b>/g,'')}</h4>` : `<p>${l}</p>`;
+  }
+  return out + (ul ? '</ul>' : '');
+}
+
+function renderDetail(){
+  const j = jobs.find(x => x.n === cur), d = $('detail');
+  if (!j) { d.innerHTML = '<div class="empty"><b>No job selected</b>Pick one from the list.</div>'; return; }
+  const archived = ['skipped','rejected'].includes(j.status), open = ['new','interested'].includes(j.status);
+  // Job boards block automated windows (endless "verify you are human"), so those are applied to in your own browser.
+  const board = /^(linkedin|indeed|glassdoor|zip_recruiter|google)$/.test(j.source || '');
+  d.innerHTML = `
+    <h2>${esc(j.title)}</h2>
+    <div class="sub">${esc(company(j))}${j.location ? ' · ' + esc(j.location) : ''}</div>
+    <div class="row m" style="display:flex;padding:8px 0 0;border:0;cursor:default;background:none">
+      ${j.salary ? `<span class="chip money">${esc(j.salary)}</span>` : ''}<span class="chip">${esc(j.source || 'manual')}</span>
+      ${j.posted ? `<span class="chip">posted ${ago(j.posted)}</span>` : ''}${j.applied_on ? `<span class="chip">applied ${esc(j.applied_on)}</span>` : ''}
+      <span class="chip">#${j.n}</span></div>
+    <div class="actions">
+      <a class="btn" href="${esc(j.url)}" target="_blank" rel="noopener">Open posting ↗</a>
+      ${j.score == null && hasKey ? '<button class="primary" data-act="score">Score with AI</button>' : ''}
+      ${open && !board ? '<button data-act="apply" title="Opens the posting in a separate window with your details filled in">Apply with auto-fill</button>' : ''}
+      ${open ? '<button data-act="applied">Mark applied</button>' : ''}
+      ${archived ? '<button data-act="restore">Restore</button>' : '<button data-act="skip">Skip</button>'}
+      <select data-act="status" title="Status">${STATUSES.map(s => `<option ${s===j.status?'selected':''}>${s}</option>`).join('')}</select>
+    </div>
+    ${open && board ? `<div style="color:var(--muted);margin:-6px 0 10px">To apply, use “Open posting”: it opens in your normal browser, where you are already signed in to ${esc(j.source === 'linkedin' ? 'LinkedIn' : j.source === 'indeed' ? 'Indeed' : 'the site')}. Auto-fill is only offered for company career pages, because job boards block automated windows.</div>` : ''}
+    ${j.score != null ? `<div class="card"><h3>AI assessment</h3><div class="ai">
+        <div class="big ${scoreCls(j.score)}">${j.score}</div>
+        <div><p>${esc(j.why)}</p>${j.flags ? `<p><b>Watch out:</b> ${esc(j.flags)}</p>` : ''}
+          ${j.pitch ? `<b>Drafted opener</b> <button class="ghost" data-act="copy">Copy</button><div class="pitch">${esc(j.pitch)}</div>` : ''}</div></div></div>` : ''}
+    <div class="card notes"><h3>Notes</h3>${j.notes ? `<pre>${esc(j.notes.trim())}</pre>` : ''}
+      <form data-act="note"><input type="text" placeholder="Add a note (recruiter name, next step...)"><button>Add</button></form></div>
+    <div class="card"><h3>Description</h3><div class="desc" id="desc">${
+      descs[j.n] !== undefined ? (descs[j.n] ? mdLite(descs[j.n]) : '<span style="color:var(--muted)">No description available here. Use “Open posting”.</span>') : 'Loading…'}</div></div>`;
+  d.scrollTop = 0;
+  if (descs[j.n] === undefined) fetch('/api/job?n=' + j.n).then(r => r.json()).then(r => {
+    if (r.descr || !r.error) descs[j.n] = r.descr || '';   // on a temporary failure, don't remember "empty"
+    if (cur !== j.n) return;
+    if (r.descr || !r.error) renderDetail();
+    else $('desc').innerHTML = '<span style="color:var(--muted)">Couldn’t load the description just now' +
+      (/429/.test(r.error) ? ' because LinkedIn is temporarily limiting requests' : '') + '. Use “Open posting”, or come back to this job later.</span>'; });
+}
+
+async function loadJobs(){ const d = await api('/api/jobs'); jobs = d.jobs; hasKey = d.has_key; renderBanner(); render(); }
+async function setStatus(ns, status){
+  const rows = shown(), i = rows.findIndex(j => j.n === cur);
+  if (ns.includes(cur)) { const next = rows.slice(i + 1).concat(rows.slice(0, i).reverse()).find(j => !ns.includes(j.n)); cur = next ? next.n : null; }
+  await api('/api/status', {ns, status}); ns.forEach(n => sel.delete(n)); await loadJobs();
+}
+async function scoreJobs(ns){ if (!ns.length) return; await api('/api/score', {ns}); sel.clear(); render(); poll(); }
+
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { view = b.dataset.view; sel.clear(); cur = null; render(); } };
+$('q').oninput = render; $('src').onchange = render;
+$('all').onchange = e => { sel = new Set(e.target.checked ? shown().map(j => j.n) : []); render(); };
+$('list').onclick = e => {
+  const row = e.target.closest('.row'); if (!row) return; const n = +row.dataset.n;
+  if (e.target.matches('input')) { e.target.checked ? sel.add(n) : sel.delete(n); render(); }
+  else if (e.target.matches('.x')) setStatus([n], 'skipped');
+  else { cur = n; render(); }
+};
+$('bulkScore').onclick = () => scoreJobs([...sel]);
+$('bulkSkip').onclick = () => setStatus([...sel], view === 'archive' ? 'new' : 'skipped');
+$('bulkClear').onclick = () => { sel.clear(); render(); };
+$('detail').onclick = async e => {
+  const act = e.target.dataset.act, j = jobs.find(x => x.n === cur); if (!act || !j) return;
+  if (act === 'score') scoreJobs([j.n]);
+  else if (act === 'skip') setStatus([j.n], 'skipped');
+  else if (act === 'restore') setStatus([j.n], 'new');
+  else if (act === 'applied') setStatus([j.n], 'applied');
+  else if (act === 'apply') { await api('/api/apply', {n:j.n}); flash('Opening the application in a separate browser window…'); }
+  else if (act === 'copy') { navigator.clipboard.writeText(j.pitch); e.target.textContent = 'Copied'; }
+};
+$('detail').onchange = e => { if (e.target.dataset.act === 'status') setStatus([cur], e.target.value); };
+$('detail').onsubmit = async e => {
+  e.preventDefault(); const text = e.target.querySelector('input').value.trim();
+  if (text) { await api('/api/note', {n:cur, text}); await loadJobs(); }
+};
+document.onkeydown = e => {
+  if (e.target.matches('input,textarea,select') || $('settings').open || e.ctrlKey || e.metaKey || e.altKey) return;
+  const rows = shown(), i = rows.findIndex(j => j.n === cur), k = e.key.toLowerCase();
+  if (k === 'arrowdown' || k === 'j') { if (rows[i+1]) cur = rows[i+1].n; }
+  else if (k === 'arrowup' || k === 'k') { if (rows[i-1]) cur = rows[i-1].n; }
+  else if (k === 'x' && cur != null) { sel.has(cur) ? sel.delete(cur) : sel.add(cur); }
+  else if (k === 's' && cur != null && view !== 'archive') { e.preventDefault(); return setStatus([cur], 'skipped'); }
+  else if (k === 'o' && cur != null) { window.open(jobs.find(j => j.n === cur).url, '_blank', 'noopener'); return; }
+  else return;
+  e.preventDefault(); render();
+  const el = document.querySelector('.row.cur'); if (el) el.scrollIntoView({block:'nearest'});
+};
+
+// ----- background work: search and scoring -----
+$('find').onclick = async () => { await api('/api/fetch', {}); poll(); };
+$('taskStop').onclick = () => api('/api/stop', {});
+$('taskClose').onclick = () => { $('task').hidden = true; taskSeen = false; };
+$('taskLog').onclick = () => { showLog = !showLog; $('taskPre').hidden = !showLog; };
+async function poll(){
+  let t; try { t = await (await fetch('/api/task')).json(); } catch { return; }
+  if (t.notice) { flash(t.notice); api('/api/notice', {}); }
+  if (t.running) taskSeen = true;
+  if (taskSeen) {
+    $('task').hidden = false;
+    const scoring = t.kind === 'score', last = t.log[t.log.length - 1] || '';
+    $('taskTitle').textContent = t.running ? (scoring ? `Scoring with AI: ${t.done} of ${t.total}` : 'Searching job boards…')
+                                           : (scoring ? 'Scoring finished. See Shortlist.' : 'Search finished');
+    $('taskLast').textContent = last.replace(/^! /, '');
+    $('taskPre').textContent = t.log.join('\n');
+    $('spin').hidden = !t.running; $('taskStop').hidden = !t.running; $('taskClose').hidden = t.running;
+    $('taskBar').hidden = !(t.running && scoring && t.total); $('taskBar').max = t.total || 1; $('taskBar').value = t.done;
+  }
+  $('find').disabled = t.running;
+  if (t.rev !== lastRev) { lastRev = t.rev; await loadJobs(); }
+}
+setInterval(poll, 1500);
+
+// ----- settings -----
+const list = s => s.split(/[,\n]/).map(x => x.trim()).filter(Boolean);
+$('openSettings').onclick = async () => {
+  const c = await api('/api/settings'), s = c.search || {}, f = c.filters || {}, co = c.companies || {};
+  $('s_terms').value = (s.terms || []).join('\n');
+  $('s_sites').innerHTML = SITES.map(x => `<label><input type="checkbox" value="${x}" ${(s.sites || []).includes(x) ? 'checked' : ''}> ${x.replace('_',' ')}</label>`).join('');
+  $('s_local').value = s.local || ''; $('s_distance').value = s.distance_miles ?? 35; $('s_hours').value = s.hours_old ?? 72;
+  $('s_results').value = s.results_per_search ?? 25; $('s_pause').value = s.pause_seconds ?? 20; $('s_remote').checked = !!s.remote;
+  $('f_inc').value = (f.title_include || []).join(', '); $('f_exc').value = (f.title_exclude || []).join(', ');
+  $('f_loc').value = (f.location_include || []).join(', ');
+  for (const k of ['greenhouse','lever','ashby']) $('c_' + k).value = (co[k] || []).join(', ');
+  $('s_model').value = c.model || ''; $('s_profile').value = c.profile || '';
+  $('settings').showModal();
+};
+$('cancelSettings').onclick = () => $('settings').close();
+$('saveSettings').onclick = async () => {
+  const lower = s => list(s).map(x => x.toLowerCase());
+  await api('/api/settings', {
+    search: {sites:[...document.querySelectorAll('#s_sites input:checked')].map(i => i.value), terms:list($('s_terms').value.replace(/,/g,' ')),
+      remote:$('s_remote').checked, local:$('s_local').value.trim(), distance_miles:+$('s_distance').value, results_per_search:+$('s_results').value,
+      hours_old:+$('s_hours').value, pause_seconds:+$('s_pause').value},
+    companies: {greenhouse:lower($('c_greenhouse').value), lever:lower($('c_lever').value), ashby:lower($('c_ashby').value)},
+    filters: {title_include:lower($('f_inc').value), title_exclude:lower($('f_exc').value), location_include:lower($('f_loc').value)},
+    model: $('s_model').value.trim(), profile: $('s_profile').value});
+  $('settings').close(); flash('Settings saved.');
+};
+$('quit').onclick = async () => { await api('/api/quit', {}); document.body.innerHTML = '<div class="empty"><b>Job Hunt has stopped</b>Double-click “Job Hunt” to start it again. You can close this tab.</div>'; };
+
+poll();
+</script>
+</body>
+</html>

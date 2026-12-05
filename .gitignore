@@ -1,0 +1,21 @@
+# Personal data: never commit
+profile.yaml
+config.yaml
+app_settings.json
+jobs.db
+*.db
+*.docx
+*.pdf
+tailored/
+report.md
+review.html
+fill.log
+*.log
+.browser/
+.browser-chrome/
+.env
+
+# Build and tooling
+__pycache__/
+web/node_modules/
+web/dist/
