@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { get, post } from '../api.js';
 
-const SITES = [['linkedin', 'LinkedIn'], ['indeed', 'Indeed'], ['google', 'Google'], ['zip_recruiter', 'ZipRecruiter'], ['glassdoor', 'Glassdoor']];
+const SITES = [['linkedin', 'LinkedIn'], ['indeed', 'Indeed'], ['google', 'Google'], ['zip_recruiter', 'ZipRecruiter'], ['glassdoor', 'Glassdoor'], ['dice', 'Dice']];
 const BOARDS = [['greenhouse', 'Greenhouse'], ['lever', 'Lever'], ['ashby', 'Ashby']];
 
 function Chips({ items, onChange, addLabel, plain }) {

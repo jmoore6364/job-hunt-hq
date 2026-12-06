@@ -3,7 +3,9 @@
 # Job-board search (via the JobSpy library). Each term is searched once nationwide-remote
 # and once around `local`, on every site listed.
 search:
-  sites: [linkedin, indeed]     # also available: google, zip_recruiter, glassdoor
+  sites: [linkedin, indeed, dice]   # also available: google, zip_recruiter, glassdoor
+  dice_pages: 2                 # Dice: result pages per search (20 jobs each)
+  dice_days: 7                  # Dice: keep postings from the last N days (its pages aren't date-sorted)
   terms:
     - "senior software engineer .NET"
     - "staff software engineer"

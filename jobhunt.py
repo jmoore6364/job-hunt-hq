@@ -102,6 +102,76 @@ def job_boards(s, stop=lambda: False):
                        location=location, url=clean(r.get("job_url")), desc=clean(r.get("description")),
                        source=clean(r.get("site")), posted=clean(r.get("date_posted")), salary=salary)
 
+# ---------- Dice ----------
+# Dice's robots.txt disallows its search URLs (/jobs?q=...) but allows its keyword landing pages
+# (/jobs/q-<term>-l-<place>-jobs) and job pages (/job-detail/...), so only those are used, slowly.
+# Both pages embed their data in the Next.js stream (self.__next_f.push), which is parsed here.
+
+def _next_stream(text):
+    chunks = re.findall(r'self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)', text)
+    return "".join(json.loads(c) for c in chunks)
+
+def _dice_slug(s):
+    return requests.utils.quote(s.strip().lower().replace(" ", "+"), safe="+,.")
+
+def dice_page(term, place="", page=1):
+    url = f"https://www.dice.com/jobs/q-{_dice_slug(term)}" + (f"-l-{_dice_slug(place)}" if place else "") + "-jobs"
+    r = requests.get(url, params={"page": page} if page > 1 else None, headers=BROWSER_UA, timeout=30)
+    r.raise_for_status()
+    stream = _next_stream(r.text)
+    i = stream.find('"jobList":{"data":')
+    if i < 0: return []
+    return json.JSONDecoder().raw_decode(stream, i + len('"jobList":{"data":'))[0]
+
+def dice(s, stop=lambda: False):
+    """Search Dice: for each term, '<term> remote' (kept only if Dice marks it remote) and '<term>' around
+    `local`. Landing pages aren't sorted by date, so postings older than dice_days are dropped here."""
+    import datetime
+    cutoff = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=int(s.get("dice_days", 7)))
+    searches = []
+    for term in s.get("terms") or []:
+        if s.get("remote"): searches.append((f"{term} remote", "", True))
+        if s.get("local"): searches.append((term, s["local"], False))
+    for i, (term, place, remote) in enumerate(searches):
+        label = f"Dice '{term}'" + (f" / {place}" if place else "")
+        say(f"Searching {label} ({i + 1} of {len(searches)})...")
+        kept = 0
+        for page in range(1, int(s.get("dice_pages", 2)) + 1):
+            if stop(): return
+            time.sleep(3)   # be gentle
+            try:
+                jobs = dice_page(term, place, page)
+            except Exception as e:
+                say(f"! {label}: {e}", err=True); break
+            if not jobs: break
+            for j in jobs:
+                types = j.get("workplaceTypes") or []
+                if remote and not (j.get("isRemote") or "Remote" in types): continue
+                try:
+                    if datetime.datetime.fromisoformat(j["postedDate"].replace("Z", "+00:00")) < cutoff: continue
+                except (KeyError, ValueError): pass
+                loc = ((j.get("jobLocation") or {}).get("displayName") or "").replace(", USA", "")
+                if "Remote" in types: loc = f"Remote{' (' + loc + ')' if loc else ''}"
+                sal = (j.get("salary") or "").replace("USD ", "$").replace(".00", "")
+                kept += 1
+                yield dict(id=f"dice:{j['guid']}", company=j.get("companyName") or "", title=j.get("title") or "",
+                           location=loc, url=j["detailsPageUrl"], desc=j.get("summary") or "",
+                           source="dice", posted=(j.get("postedDate") or "")[:10], salary=sal)
+        say(f"  {label}: {kept} recent results")
+
+def dice_description(url):
+    """The full description from a Dice job page (its schema.org JobPosting data)."""
+    r = requests.get(url, headers=BROWSER_UA, timeout=30)
+    r.raise_for_status()
+    stream = _next_stream(r.text)
+    i = stream.find('"@type": "JobPosting"')
+    if i < 0: return ""
+    start = stream.rfind("{", 0, stream.rfind('"@context"', 0, i))
+    try:
+        return strip(json.JSONDecoder().raw_decode(stream, start)[0].get("description", ""))
+    except ValueError:
+        return ""
+
 def title_ok(job, f):
     t = job["title"].lower()
     if f.get("title_include") and not any(k in t for k in f["title_include"]): return False
@@ -113,6 +183,8 @@ def location_ok(job, f):
 
 def fetch_description(job):
     """LinkedIn search results come without descriptions; fetch one when a job is actually opened or picked."""
+    if "dice.com/job-detail/" in (job["url"] or ""):
+        return dice_description(job["url"])
     # Jobs found by the search are "linkedin:li-<id>"; jobs added by hand only have the posting's link.
     m = re.match(r"linkedin:li-(\d+)$", job["job_id"] or "") or re.search(r"linkedin\.com/jobs/view/(\d+)", job["url"] or "")
     if not m: return ""
@@ -150,9 +222,14 @@ def fetch_jobs(stop=lambda: False):
         known.add(k)
         added += tracker.add(job)
 
-    if cfg.get("search"):
-        for job in job_boards(cfg["search"], stop):
+    s = cfg.get("search") or {}
+    jobspy_sites = [x for x in (s.get("sites") or ["linkedin", "indeed"]) if x != "dice"]
+    if s and jobspy_sites:
+        for job in job_boards({**s, "sites": jobspy_sites}, stop):
             if job["title"] and job["url"] and title_ok(job, f): take(job)
+    if "dice" in (s.get("sites") or []) and not stop():
+        for job in dice(s, stop):
+            if job["title"] and title_ok(job, f): take(job)
     for ats, slugs in (cfg.get("companies") or {}).items():
         for slug in slugs or []:
             if stop(): break
