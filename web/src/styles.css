@@ -126,6 +126,8 @@ table.jobs tbody tr[aria-selected='true'] { background: var(--track); }
 .inset { padding: 16px; border-radius: 14px; background: var(--dark-2); display: flex; flex-direction: column; gap: 8px; }
 .descr { max-height: 280px; overflow: auto; white-space: pre-wrap; font-size: 14px; padding: 14px; border-radius: 12px; background: var(--dark-2); }
 .notes { white-space: pre-wrap; font-size: 14px; }
+.qa { display: flex; flex-direction: column; gap: 4px; padding-top: 10px; }
+.qa-q { font-size: 13px; font-weight: 700; opacity: .75; }
 
 /* ---------- task strip / toasts ---------- */
 .task { background: var(--dark-2); color: var(--paper); }

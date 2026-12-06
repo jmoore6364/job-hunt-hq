@@ -77,7 +77,11 @@ function TailoredResume({ job, hasKey, task, say, tailorResume }) {
 function Detail({ job, hasKey, task, act, say, scoreJobs, tailorResume }) {
   const [descr, setDescr] = useState(null); // null = not loaded
   const [note, setNote] = useState('');
-  useEffect(() => { setDescr(null); setNote(''); }, [job.n]);
+  const [answers, setAnswers] = useState([]);
+  useEffect(() => {
+    setDescr(null); setNote(''); setAnswers([]);
+    get(`/api/answers?n=${job.n}`).then((r) => setAnswers(r.answers || [])).catch(() => {});
+  }, [job.n]);
 
   const loadDescr = async () => {
     try { const r = await get(`/api/job?n=${job.n}`); setDescr(r.descr || r.error || 'No description is available for this job.'); }
@@ -138,6 +142,18 @@ function Detail({ job, hasKey, task, act, say, scoreJobs, tailorResume }) {
       {descr === null
         ? <button type="button" className="btn sm ghost-light" style={{ alignSelf: 'flex-start' }} onClick={loadDescr}>Show the description</button>
         : <div className="descr">{descr}</div>}
+
+      {answers.length > 0 && (
+        <details className="inset">
+          <summary className="eyebrow" style={{ cursor: 'pointer' }}>Application answers ({answers.length})</summary>
+          {answers.map((a, i) => (
+            <div key={i} className="qa">
+              <div className="qa-q">{a.question}</div>
+              <div className="notes">{a.answer}</div>
+            </div>
+          ))}
+        </details>
+      )}
 
       {job.notes && <div className="inset"><div className="eyebrow">Notes</div><div className="notes">{job.notes.trim()}</div></div>}
       <form className="row" onSubmit={addNote}>

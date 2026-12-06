@@ -4,6 +4,7 @@
   python tracker.py show <n>               full details + notes
   python tracker.py set <n> <status> [note]
   python tracker.py note <n> <text>
+  python tracker.py answers <n>            the questions the application asked, and what was answered
   python tracker.py add <company> <title> <url>   track a job you found yourself
   python tracker.py stats
 Statuses: new, interested, applied, interview, offer, rejected, skipped"""
@@ -22,6 +23,11 @@ def conn():
     have = {r["name"] for r in c.execute("PRAGMA table_info(jobs)")}
     for col in EXTRA:
         if col not in have: c.execute(f"ALTER TABLE jobs ADD COLUMN {col} TEXT")
+    # The questions an application asked and what was answered, so answers stay consistent and can be
+    # reviewed before an interview.
+    c.execute("""CREATE TABLE IF NOT EXISTS answers(
+        id INTEGER PRIMARY KEY AUTOINCREMENT, n INTEGER REFERENCES jobs(n), question TEXT, answer TEXT,
+        recorded TEXT)""")
     return c
 
 def today(): return datetime.date.today().isoformat()
@@ -66,6 +72,17 @@ def add_note(n, text, c=None):
     with c:
         c.execute("UPDATE jobs SET notes = notes || ? WHERE n=?", (f"[{today()}] {text}\n", n))
 
+def add_answers(n, qa):
+    """Record an application's questions and answers: qa is a list of (question, answer) pairs.
+    A question already recorded for this job is replaced, so re-recording is safe."""
+    with conn() as c:
+        for q, ans in qa:
+            c.execute("DELETE FROM answers WHERE n=? AND question=?", (n, q))
+            c.execute("INSERT INTO answers(n, question, answer, recorded) VALUES(?,?,?,?)", (n, q, ans, today()))
+
+def answers(n):
+    return conn().execute("SELECT question, answer, recorded FROM answers WHERE n=? ORDER BY id", (n,)).fetchall()
+
 def main(a):
     if not a: sys.exit(__doc__)
     sys.stdout.reconfigure(errors="replace")
@@ -83,6 +100,11 @@ def main(a):
             v = r[k]
             if k == "descr" and v and len(v) > 400: v = v[:400] + " ..."
             print(f"{k}: {v}")
+        qa = answers(int(a[1]))
+        if qa: print("\nAPPLICATION ANSWERS")
+        for r in qa: print(f"Q: {r['question']}\nA: {r['answer']}\n")
+    elif cmd == "answers":
+        for r in answers(int(a[1])): print(f"Q: {r['question']}\nA: {r['answer']}\n")
     elif cmd == "set": set_status(int(a[1]), a[2], " ".join(a[3:]))
     elif cmd == "note": add_note(int(a[1]), " ".join(a[2:]))
     elif cmd == "add":

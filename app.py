@@ -184,6 +184,9 @@ class Handler(BaseHTTPRequestHandler):
                 self.send(dict(jobs=job_list(), has_key=bool(os.environ.get("ANTHROPIC_API_KEY"))))
             elif url.path == "/api/task":
                 self.send({k: TASK[k] for k in ("kind", "running", "done", "total", "rev", "notice")} | {"log": TASK["log"][-40:]})
+            elif url.path == "/api/answers":
+                n = int(q["n"][0])
+                self.send(dict(n=n, answers=[dict(r) for r in tracker.answers(n)]))
             elif url.path == "/api/job":
                 n = int(q["n"][0]); err = ""
                 try: desc = jobhunt.ensure_description(n)
