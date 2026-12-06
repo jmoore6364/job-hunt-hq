@@ -5,6 +5,7 @@
   python tracker.py set <n> <status> [note]
   python tracker.py note <n> <text>
   python tracker.py answers <n>            the questions the application asked, and what was answered
+  python tracker.py ask <question text>    past answers to similar questions on other applications
   python tracker.py add <company> <title> <url>   track a job you found yourself
   python tracker.py stats
 Statuses: new, interested, applied, interview, offer, rejected, skipped"""
@@ -83,6 +84,39 @@ def add_answers(n, qa):
 def answers(n):
     return conn().execute("SELECT question, answer, recorded FROM answers WHERE n=? ORDER BY id", (n,)).fetchall()
 
+_STOP = set("a an and are as at be by do does for from have how in is it of on or that the this to was what when "
+            "which who why will with you your yours any please if".split())
+
+# Words that mean the same thing on application forms, mapped to one form so they match.
+_SYN = {"salary": "compensation", "pay": "compensation", "comp": "compensation", "expectations": "desired",
+        "expected": "desired", "visa": "sponsorship", "sponsor": "sponsorship", "h1b": "sponsorship",
+        "authorized": "eligible", "authorization": "eligible", "legally": "eligible", "ai": "ai",
+        "agentic": "ai", "llm": "ai", "genai": "ai", "noncompete": "contractual", "non": "", "compete": "contractual",
+        "relocate": "relocation", "start": "start", "notice": "start", "available": "start", "linkedin": "linkedin",
+        "referred": "referral", "referral": "referral", "years": "years", "experience": "experience"}
+
+def _words(s):
+    import re
+    out = set()
+    for w in re.findall(r"[a-z0-9]+", (s or "").lower()):
+        w = _SYN.get(w, w)
+        if w and w not in _STOP and len(w) > 1: out.add(w)
+    return out
+
+def find_answers(question, limit=5):
+    """Past answers to questions like this one, best match first, so a new form can reuse (and stay
+    consistent with) what was said before. Each result has the job it was given for."""
+    want = _words(question)
+    if not want: return []
+    scored = []
+    for r in conn().execute("""SELECT a.question, a.answer, a.recorded, a.n, j.company, j.title
+                               FROM answers a JOIN jobs j ON j.n = a.n"""):
+        have = _words(r["question"])
+        overlap = len(want & have)
+        if overlap: scored.append((overlap / len(want | have), r))
+    scored.sort(key=lambda x: -x[0])
+    return [dict(r, match=round(s, 2)) for s, r in scored[:limit]]
+
 def main(a):
     if not a: sys.exit(__doc__)
     sys.stdout.reconfigure(errors="replace")
@@ -105,6 +139,9 @@ def main(a):
         for r in qa: print(f"Q: {r['question']}\nA: {r['answer']}\n")
     elif cmd == "answers":
         for r in answers(int(a[1])): print(f"Q: {r['question']}\nA: {r['answer']}\n")
+    elif cmd == "ask":
+        for r in find_answers(" ".join(a[1:])):
+            print(f"[{r['match']}] #{r['n']} {r['company']} ({r['recorded']})\nQ: {r['question']}\nA: {r['answer']}\n")
     elif cmd == "set": set_status(int(a[1]), a[2], " ".join(a[3:]))
     elif cmd == "note": add_note(int(a[1]), " ".join(a[2:]))
     elif cmd == "add":
